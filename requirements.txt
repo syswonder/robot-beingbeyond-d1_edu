@@ -1,0 +1,29 @@
+# Python 3.10 (conda env d1_edu_env, aarch64/Jetson). Union of the four
+# packages' dependencies, pinned to the versions verified on the deployment
+# Jetson; install into the env by hand (see README "Environment setup").
+#
+# Install order matters:
+#   1. vendor SDK lock file first — Beingbeyond_D1_edu_nx/
+#      requirements-jetson-py310.lock.txt pins the SDK's runtime deps
+#      (numpy==1.26.4, opencv-python==4.10.0.84, pin, pyserial, python-can,
+#      cvxpy, matplotlib, meshcat, ...);
+#   2. then this file — it adds the robonix/gRPC/MCP-side pins; the caps below
+#      (numpy<2, opencv<5) match the SDK's declared requirements so pip won't
+#      fight the lock file;
+#   3. then the SDK wheel itself (lib/) with --no-deps.
+#
+# beingbeyond_d1_edu_sdk is NOT pip-installable: it ships as a wheel in this
+# repo's lib/ (vendor source: BeingBeyond/Beingbeyond_D1_edu_nx).
+# robonix_api is NOT pip-installable: it comes from `rbnx path robonix-api` via
+# PYTHONPATH (package scripts do this via RBNX_BIN).
+# The YOLO inference env (ultralytics/torch) is a personal model and lives in
+# its own venv — see the skill package's models/README.md; deliberately not here.
+numpy>=1.26,<2
+scipy>=1.15
+opencv-python>=4.10,<5
+PyYAML>=6
+grpcio==1.80.0
+grpcio-tools==1.76.0
+protobuf==6.33.6
+mcp>=1.27,<2
+fastmcp>=3,<5

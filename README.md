@@ -31,8 +31,8 @@ Call semantics, parameters and failure data are in the skill's `CAPABILITY.md`.
 
 **Compute platform**: Jetson (aarch64), native (not containerised). **No ROS 2** —
 primitives talk to the EDU SDK / DexHand SDK directly over gRPC. Python 3.10
-(deployment venv `~/d1_edu_deploy/venv-py310`). Verified against Robonix
-`rbnx 1.1.0` (commit `e66e4abe…`, built 2026-11-28).
+(conda env `d1_edu_env`, setup steps in "Environment setup" below). Verified against
+Robonix `rbnx 1.1.0` (commit `e66e4abe…`, built 2026-11-28).
 
 **Hardware and connections**:
 
@@ -87,7 +87,9 @@ robot-beingbeyond-d1_edu/
 ├── soma.yaml               # D1 EDU body model (urdf.path → ./urdf/)
 ├── .env.example            # device paths + VLM endpoint template (copy to .env)
 ├── assets/robot.jpg        # catalog preview image
-├── build.sh / start.sh / stop.sh   # convenience entries (inlined env prep)
+├── build.sh / start.sh / stop.sh   # convenience entries (locate the env only; setup is documented in the README)
+├── requirements.txt        # union of the four packages' dependencies (pinned), for the conda env d1_edu_env
+├── lib/                    # shipped BeingBeyond SDK wheel + SHA256SUMS + setup guide (lib/README.md)
 ├── urdf/
 │   ├── robot_right_hand.urdf   # whole-robot URDF (soma / IK), root link = link0
 │   └── meshes/                 # STLs referenced by the URDF (incl. right_hand/)
@@ -95,15 +97,51 @@ robot-beingbeyond-d1_edu/
     └── arm_calibration/    # hand-eye calibration toolchain (collect/fit/validate; moves the arm, on-site authorization required)
 ```
 
+## Environment setup (fresh Jetson, from scratch)
+
+System requirements: Ubuntu 22.04 (Jetson), aarch64, Python 3.10, Miniconda, and
+`rbnx` (on PATH or via `RBNX_BIN`). System packages (with sudo):
+
+```bash
+sudo apt-get update
+sudo apt-get install python3.10-venv libgl1 libglib2.0-0 v4l-utils usbutils
+```
+
+Environment setup (conda env + unified dependency list + SDK wheel, run by hand):
+
+```bash
+conda create -y -n d1_edu_env python=3.10   # create the conda env
+conda activate d1_edu_env                   # activate, then install with pip as usual
+# 1) vendor SDK runtime deps first (lock file from the Beingbeyond_D1_edu_nx repo):
+pip install -r ~/Beingbeyond_D1_edu_nx/requirements-jetson-py310.lock.txt
+# 2) then the four packages' deps (this repo's requirements.txt, robonix/gRPC/MCP pins):
+pip install -r requirements.txt
+# 3) then the SDK wheel itself:
+pip install --no-deps lib/beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl
+pip check && python -c 'import beingbeyond_d1_edu_sdk' && echo ENV-OK
+```
+
+Note: if `conda create` fails with `CondaToSNonInteractiveError`, accept the
+default channels first and retry:
+`conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main --channel https://repo.anaconda.com/pkgs/r`
+(not needed for Miniforge / non-Anaconda channels).
+
+SDK provenance: the BeingBeyond D1 EDU SDK is provided by the vendor at
+[BeingBeyond/Beingbeyond_D1_edu_nx](https://github.com/BeingBeyond/Beingbeyond_D1_edu_nx)
+(ARM64 binary wheels; per-Python variants — this repo ships the cp310 aarch64
+wheel in `lib/`, SHA256 in `lib/SHA256SUMS`). The full setup steps (with the
+complete command list and caveats) are mirrored in `lib/README.md`. The arm and
+hand primitives need
+this SDK at runtime; the camera primitive does not.
+
 ## Build and run
 
-Prerequisites: the EDU SDK installed into the deployment venv (`requirements.txt`
-in each package), `rbnx` on PATH (or via `RBNX_BIN`), the three devices ready with
+Prerequisites: `rbnx` on PATH (or via `RBNX_BIN`), the three devices ready with
 bus permissions configured.
 
 ```bash
 cp .env.example .env && $EDITOR .env    # device paths + VLM_BASE_URL / VLM_API_KEY / VLM_MODEL
-bash build.sh                           # rbnx build -f (placeholder devices, no hardware)
+bash build.sh                           # env check + rbnx build -f (placeholder devices, no hardware)
 bash start.sh                           # verify devices → rbnx boot (starts real primitives; activation may move)
 ```
 
@@ -127,9 +165,11 @@ site — chat cannot recover by itself.
 ## Notes
 
 - The skill's calibration/alignment/hand-pose data live in the skill package's
-  `models/` (robot-specific, fingerprint-bound); the YOLO OBB weights (best.pt
-  and its inference venv) are a personal model, not shipped with the package,
-  and are pointed to by config at runtime.
+  `models/` (robot-specific, fingerprint-bound); the YOLO OBB weights
+  (best.pt, ~113 MB) ship via the skill package's GitHub Release, and the
+  skill's `build.sh` downloads them into the package (with a SHA256 check);
+  the inference env (ultralytics) stays machine-local (`D1_YOLO_PYTHON`
+  selects the interpreter).
 - The alignment parameters were calibrated for one table position only; the
   farther the target is from it, the larger the placement error. Re-check with
   `detect`/`verify` before grasping.
