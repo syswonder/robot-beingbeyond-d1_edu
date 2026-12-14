@@ -5,11 +5,12 @@ This directory ships the vendor SDK wheel with this repo:
 | File | What it is |
 |---|---|
 | `beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl` | BeingBeyond D1 EDU SDK (ARM64 binary, Python 3.10) |
+| `requirements-jetson-py310.lock.txt` | Vendor SDK runtime dependency lock file (from `BeingBeyond/Beingbeyond_D1_edu_nx`) |
 | `SHA256SUMS` | SHA256 checksums of the wheel |
 
 SDK provenance: [BeingBeyond/Beingbeyond_D1_edu_nx](https://github.com/BeingBeyond/Beingbeyond_D1_edu_nx)
 (the vendor's official repo; its `lib/` carries wheels for other Python
-versions — this repo ships the cp310 + aarch64 one). Verify before installing:
+versions — this repo ships the cp310 + aarch64 wheel and its lock file). Verify before installing:
 
 ```bash
 cd lib && sha256sum -c SHA256SUMS
@@ -17,9 +18,11 @@ cd lib && sha256sum -c SHA256SUMS
 
 ## Environment setup (fresh Jetson, from scratch)
 
-Prerequisites: Ubuntu 22.04 (Jetson), aarch64; `rbnx` on PATH (or via
-`RBNX_BIN`); the vendor SDK repo cloned locally (assumed at
-`~/Beingbeyond_D1_edu_nx` below).
+On a fresh Ubuntu 22.04 (Jetson aarch64) with system packages installed and
+`rbnx` on PATH (or via `RBNX_BIN`), running `bash build.sh` in the repo root
+creates `.venv` and installs all dependencies and the SDK wheel automatically.
+The steps below document the system prerequisites and manual / conda setup if
+you prefer to manage the environment yourself.
 
 ### 1. System packages
 
@@ -28,7 +31,13 @@ sudo apt-get update
 sudo apt-get install python3.10-venv libgl1 libglib2.0-0 v4l-utils usbutils
 ```
 
-### 2. Miniconda and the conda env
+### 2. Automatic setup (recommended)
+
+```bash
+cd <this repo> && bash build.sh        # creates .venv, installs deps + SDK wheel, runs rbnx build
+```
+
+### 3. Manual / conda setup (optional)
 
 ```bash
 wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-aarch64.sh -O ~/miniconda.sh
@@ -46,13 +55,13 @@ channels first and retry:
 `conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main --channel https://repo.anaconda.com/pkgs/r`
 (not needed for Miniforge / non-Anaconda channels).
 
-### 3. Install dependencies and the SDK (order matters)
+Install dependencies and the SDK (order matters):
 
 ```bash
-# 1) SDK runtime deps (vendor lock file):
-pip install -r ~/Beingbeyond_D1_edu_nx/requirements-jetson-py310.lock.txt
-# 2) the four packages' deps (this repo's requirements.txt, robonix/gRPC/MCP pins):
 cd <this repo>
+# 1) SDK runtime deps (vendor lock file shipped in lib/):
+pip install -r lib/requirements-jetson-py310.lock.txt
+# 2) the four packages' deps (this repo's requirements.txt, robonix/gRPC/MCP pins):
 pip install -r requirements.txt
 # 3) the SDK wheel itself:
 pip install --no-deps lib/beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl

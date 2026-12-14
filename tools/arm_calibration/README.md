@@ -24,8 +24,8 @@ device paths (`SERIAL` / `CAMERA` constants at the top of `calibrate_handeye.py`
 
 ```bash
 cd tools/arm_calibration
-$HOME/miniconda3/envs/d1_edu_env/bin/python3 -B calibrate_handeye.py live     # collect points (operator GUI)
-$HOME/miniconda3/envs/d1_edu_env/bin/python3 -B calibrate_handeye.py fit      # fit and save a new npz
+${D1_EDU_PYTHON:-../../.venv/bin/python3} -B calibrate_handeye.py live     # collect points (operator GUI)
+${D1_EDU_PYTHON:-../../.venv/bin/python3} -B calibrate_handeye.py fit      # fit and save a new npz
 ```
 
 `live` starts with the Example-2 posture, moves the head by keys (I/K/J/L, 2°),

@@ -26,7 +26,8 @@
 ## 平台与硬件盘点
 
 **计算平台**：Jetson（aarch64），native（非容器）。**无 ROS 2**——原语直连 EDU SDK/DexHand SDK，
-以 gRPC 提供能力。Python 3.10（conda 环境 `d1_edu_env`，搭建步骤见下文"环境搭建"）。
+以 gRPC 提供能力。Python 3.10（`build.sh` 自动创建 `.venv`，也可复用已有 conda 环境
+`d1_edu_env` 或 `D1_EDU_PYTHON`，见下文"环境搭建"）。
 构建验证所用 Robonix 版本：`rbnx 1.1.0`（commit `e66e4abe…`，2026-11-28 构建）。
 
 **硬件与连接**：
@@ -71,9 +72,9 @@ robot-beingbeyond-d1_edu/
 ├── soma.yaml               # D1 EDU body model（urdf.path → ./urdf/）
 ├── .env.example            # 设备路径 + VLM 端点模板（copy 为 .env）
 ├── assets/robot.jpg        # catalog 预览图
-├── build.sh / start.sh / stop.sh   # 便捷入口（只定位环境；环境搭建见 README）
-├── requirements.txt        # 四个包依赖的并集（钉版），配 conda 环境 d1_edu_env
-├── lib/                    # 随仓分发的 BeingBeyond SDK wheel + SHA256SUMS + 环境搭建说明（lib/README_CN.md）
+├── build.sh / start.sh / stop.sh   # 便捷入口（build.sh 自动建环境并安装依赖与 SDK）
+├── requirements.txt        # 四个包依赖的并集（钉版）
+├── lib/                    # 随仓分发的 BeingBeyond SDK wheel + 厂商锁文件 + SHA256SUMS + 说明（lib/README_CN.md）
 ├── urdf/
 │   ├── robot_right_hand.urdf   # 整机 URDF（供 soma / IK 用），根 link = link0
 │   └── meshes/                 # URDF 引用的 STL（含 right_hand/）
@@ -85,37 +86,30 @@ robot-beingbeyond-d1_edu/
 
 ### 环境搭建（全新 Jetson，从零开始）
 
-系统要求：Ubuntu 22.04（Jetson），aarch64，Python 3.10，Miniconda，`rbnx`（在 PATH
-或经 `RBNX_BIN` 指定）。系统包（含 sudo）：
+系统要求：Ubuntu 22.04（Jetson），aarch64，Python 3.10，`rbnx`（在 PATH
+或经 `RBNX_BIN` 指定）。首次安装系统包（含 sudo）：
 
 ```bash
 sudo apt-get update
 sudo apt-get install python3.10-venv libgl1 libglib2.0-0 v4l-utils usbutils
 ```
 
-环境搭建（conda 环境 + 统一依赖清单 + SDK wheel，手动执行）：
+之后直接运行 `bash build.sh`，脚本会自动完成：
 
-```bash
-conda create -y -n d1_edu_env python=3.10   # 建 conda 环境
-conda activate d1_edu_env                   # 激活后正常用 pip 装
-# 1) 先装 SDK 运行依赖（厂商锁文件，来源 BeingBeyond/Beingbeyond_D1_edu_nx 仓库）：
-pip install -r ~/Beingbeyond_D1_edu_nx/requirements-jetson-py310.lock.txt
-# 2) 再装四个包的依赖（本仓 requirements.txt，补齐 robonix/gRPC/MCP 侧钉版）：
-pip install -r requirements.txt
-# 3) 最后装 SDK wheel 本体：
-pip install --no-deps lib/beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl
-pip check && python -c 'import beingbeyond_d1_edu_sdk' && echo ENV-OK
-```
+1. 创建 Python 3.10 虚拟环境 `./.venv`（若已有 `./.venv`、`$HOME/miniconda3/envs/d1_edu_env`
+   或指定了 `D1_EDU_PYTHON` 则直接复用；若 `PATH` 里没有 `python3.10` 但装了 `conda`，则自动创建
+   `d1_edu_env`）；
+2. 按 `lib/SHA256SUMS` 校验随仓 SDK wheel；
+3. 按顺序安装 `lib/requirements-jetson-py310.lock.txt`、`requirements.txt` 与
+   `lib/beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl`（已安装则后续跳过，
+   设 `D1_EDU_FORCE_PIP=1` 可强制重装）；
+4. 执行 `rbnx build -f robonix_manifest.yaml` 构建四个包。
 
-注：新版 conda 建 `d1_edu_env` 时若报 `CondaToSNonInteractiveError`，先执行
-`conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main --channel https://repo.anaconda.com/pkgs/r`
-再重试 create（Miniforge 等非 Anaconda 源不需要）。
-
-SDK 说明：BeingBeyond D1 EDU SDK 由厂商提供，来源为
+SDK 说明：BeingBeyond D1 EDU SDK 及其 Jetson Python 3.10 锁文件来自厂商仓库
 [BeingBeyond/Beingbeyond_D1_edu_nx](https://github.com/BeingBeyond/Beingbeyond_D1_edu_nx)
 （ARM64 二进制 wheel，仅支持 Python 3.8–3.11 的对应版本；本仓 `lib/` 内附带其 cp310
-aarch64 wheel，SHA256 见 `lib/SHA256SUMS`）。原语包运行时依赖该 SDK；camera 原语不用它。
-本节的完整搭建步骤（含逐条命令与注意事项）也收录在 `lib/README_CN.md`，两处内容一致。
+aarch64 wheel 和 `requirements-jetson-py310.lock.txt`，SHA256 见 `lib/SHA256SUMS`）。
+原语包运行时依赖该 SDK；camera 原语不用它。手动或 conda 搭建步骤与注意事项见 `lib/README_CN.md`。
 
 ### 构建与启动
 
@@ -123,7 +117,7 @@ aarch64 wheel，SHA256 见 `lib/SHA256SUMS`）。原语包运行时依赖该 SDK
 
 ```bash
 cp .env.example .env && $EDITOR .env    # 设备路径 + VLM_BASE_URL / VLM_API_KEY / VLM_MODEL
-bash build.sh                           # 环境检测 + rbnx build -f（占位设备变量，不碰硬件）
+bash build.sh                           # 自动建环境 + 装依赖与 SDK + rbnx build -f（占位设备变量，不碰硬件）
 bash start.sh                           # 校验设备 → rbnx boot（启动真实原语，激活可能运动）
 ```
 

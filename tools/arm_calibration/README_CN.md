@@ -23,8 +23,8 @@ D1 EDU 头臂与左眼相机的台面标定工具链：对棋盘格采点，拟�
 
 ```bash
 cd tools/arm_calibration
-$HOME/miniconda3/envs/d1_edu_env/bin/python3 -B calibrate_handeye.py live     # 采点（操作员 GUI）
-$HOME/miniconda3/envs/d1_edu_env/bin/python3 -B calibrate_handeye.py fit      # 拟合并保存新 npz
+${D1_EDU_PYTHON:-../../.venv/bin/python3} -B calibrate_handeye.py live     # 采点（操作员 GUI）
+${D1_EDU_PYTHON:-../../.venv/bin/python3} -B calibrate_handeye.py fit      # 拟合并保存新 npz
 ```
 
 `live` 以 Example 2 姿态起步，I/K/J/L 单键转头（每次 2°），锁定视角后空格采点；

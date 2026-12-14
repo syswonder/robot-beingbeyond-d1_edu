@@ -1,12 +1,13 @@
-# Python 3.10 (conda env d1_edu_env, aarch64/Jetson). Union of the four
-# packages' dependencies, pinned to the versions verified on the deployment
-# Jetson; install into the env by hand (see README "Environment setup").
+# Python 3.10 (aarch64/Jetson). Union of the four packages' dependencies,
+# pinned to the versions verified on the deployment Jetson.
+# `bash build.sh` installs lib/requirements-jetson-py310.lock.txt, this file,
+# and the SDK wheel in lib/ automatically (see README "Environment setup").
 #
 # Install order matters:
-#   1. vendor SDK lock file first — Beingbeyond_D1_edu_nx/
-#      requirements-jetson-py310.lock.txt pins the SDK's runtime deps
-#      (numpy==1.26.4, opencv-python==4.10.0.84, pin, pyserial, python-can,
-#      cvxpy, matplotlib, meshcat, ...);
+#   1. vendor SDK lock file first — lib/requirements-jetson-py310.lock.txt
+#      (copied from BeingBeyond/Beingbeyond_D1_edu_nx) pins the SDK's runtime
+#      deps (numpy==1.26.4, opencv-python==4.10.0.84, pin, pyserial,
+#      python-can, cvxpy, matplotlib, meshcat, ...);
 #   2. then this file — it adds the robonix/gRPC/MCP-side pins; the caps below
 #      (numpy<2, opencv<5) match the SDK's declared requirements so pip won't
 #      fight the lock file;

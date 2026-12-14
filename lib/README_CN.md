@@ -5,10 +5,11 @@
 | 文件 | 说明 |
 |---|---|
 | `beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl` | BeingBeyond D1 EDU SDK（ARM64 二进制，Python 3.10） |
+| `requirements-jetson-py310.lock.txt` | 厂商 SDK 运行依赖锁文件（来自 `BeingBeyond/Beingbeyond_D1_edu_nx`） |
 | `SHA256SUMS` | wheel 的 SHA256 校验值 |
 
 SDK 来源：[BeingBeyond/Beingbeyond_D1_edu_nx](https://github.com/BeingBeyond/Beingbeyond_D1_edu_nx)
-（厂商官方仓库，`lib/` 下另有其他 Python 版本的 wheel；本仓只附带 cp310 + aarch64 版）。
+（厂商官方仓库，`lib/` 下另有其他 Python 版本的 wheel；本仓附带 cp310 + aarch64 版 wheel 及配套锁文件）。
 校验命令：
 
 ```bash
@@ -17,8 +18,9 @@ cd lib && sha256sum -c SHA256SUMS
 
 ## 环境搭建（全新 Jetson，从零开始）
 
-前置系统要求：Ubuntu 22.04（Jetson），aarch64；`rbnx` 在 PATH（或经 `RBNX_BIN` 指定）；
-厂商 SDK 仓库已克隆到本机（下文以 `~/Beingbeyond_D1_edu_nx` 为例）。
+在全新 Ubuntu 22.04（Jetson aarch64）安装系统包并确保 `rbnx` 可用后，在仓库根目录直接运行
+`bash build.sh` 即可自动创建 `.venv` 并安装全部依赖与 SDK wheel。以下同时列出系统前置包及
+手动/conda 搭建步骤，便于自行管理环境时参考。
 
 ### 1. 系统包
 
@@ -27,7 +29,13 @@ sudo apt-get update
 sudo apt-get install python3.10-venv libgl1 libglib2.0-0 v4l-utils usbutils
 ```
 
-### 2. Miniconda 与 conda 环境
+### 2. 自动搭建（推荐）
+
+```bash
+cd <本仓目录> && bash build.sh        # 自动建 .venv、装依赖与 SDK wheel 并执行 rbnx build
+```
+
+### 3. 手动 / conda 搭建（可选）
 
 ```bash
 wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-aarch64.sh -O ~/miniconda.sh
@@ -44,13 +52,13 @@ conda activate d1_edu_env
 `conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main --channel https://repo.anaconda.com/pkgs/r`
 再重试 create（Miniforge 等非 Anaconda 源不需要）。
 
-### 3. 安装依赖与 SDK（顺序不能颠倒）
+安装依赖与 SDK（顺序不能颠倒）：
 
 ```bash
-# 1) SDK 运行依赖（厂商锁文件）：
-pip install -r ~/Beingbeyond_D1_edu_nx/requirements-jetson-py310.lock.txt
-# 2) 四个包的依赖（本仓根目录 requirements.txt，补齐 robonix/gRPC/MCP 侧钉版）：
 cd <本仓目录>
+# 1) SDK 运行依赖（本仓 lib/ 内附带的厂商锁文件）：
+pip install -r lib/requirements-jetson-py310.lock.txt
+# 2) 四个包的依赖（本仓根目录 requirements.txt，补齐 robonix/gRPC/MCP 侧钉版）：
 pip install -r requirements.txt
 # 3) SDK wheel 本体：
 pip install --no-deps lib/beingbeyond_d1_edu_sdk-0.2.0-cp310-cp310-linux_aarch64.whl
