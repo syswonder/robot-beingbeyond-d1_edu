@@ -72,7 +72,7 @@ truth for that chain.
 | primitive | `d1_arm` | `robonix.primitive.beingbeyond.d1_edu.arm` | sibling `primitive-beingbeyond-d1_edu-arm-rbnx` |
 | primitive | `d1_hand` | `robonix.primitive.beingbeyond.d1_edu.hand` | sibling `primitive-beingbeyond-d1_edu-hand-rbnx` |
 | primitive | `d1_camera` | `robonix.primitive.beingbeyond.d1_edu.camera` | sibling `primitive-beingbeyond-d1_edu-camera-rbnx` |
-| skill | `cube_grasp` | `robonix.skill.cube_grasp` | sibling `skill-cube_grasp-rbnx` |
+| skill | `cube_grasp` | `robonix.skill.beingbeyond.d1_edu.cube_grasp-rbnx` | sibling `skill-cube_grasp-rbnx` |
 
 This repo does **assembly and robot-specific config only**: manifest, soma/urdf,
 offline calibration tools. Each package's capability table, config fields

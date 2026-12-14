@@ -58,7 +58,7 @@
 | primitive | `d1_arm` | `robonix.primitive.beingbeyond.d1_edu.arm` | 本仓同级 `primitive-beingbeyond-d1_edu-arm-rbnx` |
 | primitive | `d1_hand` | `robonix.primitive.beingbeyond.d1_edu.hand` | 本仓同级 `primitive-beingbeyond-d1_edu-hand-rbnx` |
 | primitive | `d1_camera` | `robonix.primitive.beingbeyond.d1_edu.camera` | 本仓同级 `primitive-beingbeyond-d1_edu-camera-rbnx` |
-| skill | `cube_grasp` | `robonix.skill.cube_grasp` | 本仓同级 `skill-cube_grasp-rbnx` |
+| skill | `cube_grasp` | `robonix.skill.beingbeyond.d1_edu.cube_grasp-rbnx` | 本仓同级 `skill-cube_grasp-rbnx` |
 
 本仓只做**组装与本体专属配置**：清单、soma/urdf、离线标定工具。每个包的能力表、配置字段
 （`config.spec`）与安全说明见各包自己的 README；技能不随包携带 YOLO 权重等私人资产，
